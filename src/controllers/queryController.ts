@@ -29,18 +29,30 @@ export const postQuery = asyncHandler(async (req: Request, res: Response) => {
   let result;
 
   if (body.engine === 'postgres') {
-    result = await executePostgresQuery({ sql: body.sql, params: body.params });
+    try {
+      result = await executePostgresQuery({ sql: body.sql, params: body.params });
 
-    await logAudit({
-      action: 'CONSULTA_SQL_POSTGRES',
-      entity: 'query',
-      payload: {
-        sqlPreview: body.sql.slice(0, 200),
-        rowCount: result.rowCount,
-        durationMs: result.durationMs,
-      },
-      req,
-    });
+      await logAudit({
+        action: 'CONSULTA_SQL_POSTGRES',
+        entity: 'query',
+        payload: {
+          sqlPreview: body.sql.slice(0, 200),
+          rowCount: result.rowCount,
+          durationMs: result.durationMs,
+        },
+        req,
+      });
+    } catch (error) {
+      await logAudit({
+        action: 'CONSULTA_SQL_POSTGRES',
+        entity: 'query',
+        payload: { sqlPreview: body.sql.slice(0, 200) },
+        req,
+        success: false,
+        errorMessage: error instanceof Error ? error.message : 'Error en consulta SQL',
+      }).catch(() => undefined);
+      throw error;
+    }
   } else if (body.operation === 'find') {
     result = await executeMongoFind({
       collection: body.collection,

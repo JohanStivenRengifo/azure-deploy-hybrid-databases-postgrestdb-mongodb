@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import { DatabaseError } from 'pg';
 import { pgPool } from '../config/postgres';
 import { env } from '../config/env';
 import { AppError } from '../utils/AppError';
@@ -60,18 +61,29 @@ export async function executePostgresQuery(
   const safeSql = assertReadOnlyPostgresSql(input.sql);
   const limitedSql = applyRowLimit(safeSql, env.QUERY_MAX_ROWS);
 
-  const result = await pgPool.query(limitedSql, input.params ?? []);
+  try {
+    const result = await pgPool.query(limitedSql, input.params ?? []);
 
-  return {
-    engine: 'postgres',
-    rowCount: result.rowCount ?? result.rows.length,
-    rows: result.rows,
-    fields: result.fields?.map((field) => ({
-      name: field.name,
-      dataTypeId: field.dataTypeID,
-    })),
-    durationMs: Date.now() - started,
-  };
+    return {
+      engine: 'postgres',
+      rowCount: result.rowCount ?? result.rows.length,
+      rows: result.rows,
+      fields: result.fields?.map((field) => ({
+        name: field.name,
+        dataTypeId: field.dataTypeID,
+      })),
+      durationMs: Date.now() - started,
+    };
+  } catch (error) {
+    if (error instanceof DatabaseError) {
+      throw new AppError(400, 'Error en la consulta SQL', {
+        code: error.code,
+        detail: error.message,
+        position: error.position,
+      });
+    }
+    throw error;
+  }
 }
 
 export async function executeMongoFind(input: MongoFindInput): Promise<QueryResultPayload> {

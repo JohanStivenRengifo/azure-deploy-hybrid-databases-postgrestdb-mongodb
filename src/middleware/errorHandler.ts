@@ -27,12 +27,26 @@ export function errorHandler(
     return;
   }
 
-  if (err && typeof err === 'object' && 'code' in err && err.code === '23505') {
-    res.status(409).json({
-      success: false,
-      message: 'Conflicto: registro duplicado',
-    });
-    return;
+  if (err && typeof err === 'object' && 'code' in err) {
+    const pgCode = (err as { code: string }).code;
+    if (pgCode === '23505') {
+      res.status(409).json({
+        success: false,
+        message: 'Conflicto: registro duplicado',
+      });
+      return;
+    }
+    if (typeof pgCode === 'string' && /^[0-9A-Z]{5}$/.test(pgCode) && 'message' in err) {
+      res.status(400).json({
+        success: false,
+        message: 'Error en la consulta SQL',
+        details: {
+          code: pgCode,
+          detail: (err as { message: string }).message,
+        },
+      });
+      return;
+    }
   }
 
   console.error(err);
