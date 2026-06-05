@@ -34,3 +34,48 @@ Los sistemas electorales combinan datos con perfiles distintos:
 
 Diseñar, desplegar y documentar infraestructura híbrida en Azure que demuestre el uso práctico de PostgreSQL y MongoDB en un mismo sistema, con IaC (Bicep) y despliegue automatizable (Azure Developer CLI / Azure DevOps).
 
+### Modelo ER
+
+```mermaid
+erDiagram
+    DEPARTAMENTOS {
+        int id PK "SERIAL"
+        varchar codigo UK "NOT NULL"
+        varchar nombre "NOT NULL"
+        timestamptz created_at "DEFAULT NOW()"
+    }
+
+    MUNICIPIOS {
+        int id PK "SERIAL"
+        int departamento_id FK "NOT NULL"
+        varchar codigo UK "NOT NULL"
+        varchar nombre "NOT NULL"
+    }
+
+    MESAS {
+        int id PK "SERIAL"
+        int municipio_id FK "NOT NULL"
+        varchar numero "NOT NULL"
+        varchar ubicacion
+    }
+
+    VOTANTES {
+        varchar documento PK "NOT NULL"
+        varchar nombres "NOT NULL"
+        varchar apellidos "NOT NULL"
+        int mesa_id FK "NOT NULL"
+        boolean ha_votado "DEFAULT FALSE"
+    }
+
+    VOTOS {
+        int votante_id PK, FK "UNIQUE, NOT NULL"
+        int mesa_id FK "NOT NULL"
+        varchar candidato "NOT NULL"
+    }
+
+    DEPARTAMENTOS ||--|{ MUNICIPIOS : "tiene"
+    MUNICIPIOS ||--|{ MESAS : "contiene"
+    MESAS ||--|{ VOTANTES : "asigna"
+    MESAS ||--|{ VOTOS : "recibe"
+    VOTANTES ||--|| VOTOS : "ejerce"
+```
