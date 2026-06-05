@@ -1,0 +1,7 @@
+{
+  "resourcesResourceGroups": "rg-",
+  "webServerFarms": "asp-",
+  "sitesWeb": "app-",
+  "documentDBDatabaseAccounts": "cosmos-",
+  "dbforPostgreSQLServerGroups": "pg-"
+}

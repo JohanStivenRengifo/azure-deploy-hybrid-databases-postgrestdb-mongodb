@@ -1,0 +1,26 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/Azure/azure-dev/main/schemas/v1.0/azure.yaml.json
+
+name: api-hibrida
+metadata:
+  template: api-hibrida-hybrid-db
+  description: API electoral con Cosmos DB PostgreSQL + Cosmos DB MongoDB en Azure
+
+services:
+  api:
+    project: .
+    host: appservice
+    language: js
+
+hooks:
+  postprovision:
+    posix:
+      shell: sh
+      run: 'echo Post-provision - ejecuta scripts/init-azure-db.sh contra Cosmos PostgreSQL'
+      interactive: false
+      continueOnError: true
+
+pipeline:
+  variables:
+    - AZURE_LOCATION
+    - AZURE_ENV_NAME
+    - POSTGRES_ADMIN_PASSWORD
