@@ -11,3 +11,4 @@
   * [Despliegue](sistema-de-consulta-y-analisis-de-informacion-electoral-para-las-elecciones-2026-en-colombia/despliegue.md)
   * [CI/CD con Azure DevOps](sistema-de-consulta-y-analisis-de-informacion-electoral-para-las-elecciones-2026-en-colombia/ci-cd-con-azure-devops.md)
   * [Resultados Obtenidos](sistema-de-consulta-y-analisis-de-informacion-electoral-para-las-elecciones-2026-en-colombia/resultados-obtenidos.md)
+  * [Ejemplos de consultas](sistema-de-consulta-y-analisis-de-informacion-electoral-para-las-elecciones-2026-en-colombia/ejemplos-de-consultas.md)
